@@ -11,8 +11,8 @@ class AppointmentForm(forms.ModelForm):
         model = Appointment
         fields = ['appointment_date', 'appointment_time', 'consultation_mode', 'patient_type']
         widgets = {
-            'appointment_date': forms.DateInput(attrs={'type': 'date'}),
-            'appointment_time': forms.Select(),
+            'appointment_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'appointment_time': forms.Select(attrs={'class': 'form-control'}),
             'consultation_mode': forms.RadioSelect(),
             'patient_type': forms.RadioSelect(),
         }
@@ -23,8 +23,21 @@ class AppointmentForm(forms.ModelForm):
         self.fields['appointment_time'].label = 'Available Time Slot'
         self.fields['consultation_mode'].label = 'Consultation Type'
         self.fields['patient_type'].label = 'Are you a new or returning patient?'
-        # Time choices start empty; populated via AJAX
-        self.fields['appointment_time'].choices = [('', 'Select a date and patient type first')]
+
+        # Radio buttons: drop the blank "---------" option Django adds by default
+        self.fields['patient_type'].choices = PATIENT_TYPE_CHOICES
+        self.fields['consultation_mode'].choices = CONSULTATION_MODE_CHOICES
+
+        # Don't allow picking a past date in the date picker
+        self.fields['appointment_date'].widget.attrs['min'] = date.today().isoformat()
+
+        # Time choices start empty; populated via AJAX. appointment_time is a
+        # TimeField (no choices of its own), so set them on the widget.
+        time_widget = self.fields['appointment_time'].widget
+        time_widget.choices = [('', 'Select a date and patient type first')]
+        if self.is_bound:
+            # Lets the JS re-select the chosen slot if the form is shown again with errors
+            time_widget.attrs['data-selected'] = self.data.get(self.add_prefix('appointment_time'), '')
 
     def clean(self):
         cleaned = super().clean()
