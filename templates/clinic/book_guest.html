@@ -30,7 +30,7 @@
                     <label for="{{ form.guest_phone.id_for_label }}">{{ form.guest_phone.label }}</label>
                     <input type="tel" name="guest_phone" id="{{ form.guest_phone.id_for_label }}"
                            class="form-control{% if form.guest_phone.errors %} error{% endif %}"
-                           value="{{ form.guest_phone.value|default:'' }}" placeholder="+92 300 0000000">
+                           value="{{ form.guest_phone.value|default:'' }}" placeholder="10-digit mobile number">
                     {% for e in form.guest_phone.errors %}<span class="field-error">{{ e }}</span>{% endfor %}
                 </div>
 
@@ -95,12 +95,4 @@
         </div>
     </div>
 </div>
-
-{% block extra_js %}
-<script>
-document.querySelectorAll('#id_appointment_date, #id_appointment_time').forEach(el => {
-    el.classList.add('form-control');
-});
-</script>
-{% endblock %}
 {% endblock %}

@@ -2,10 +2,21 @@ from datetime import date, time, datetime, timedelta
 
 from .models import Appointment, BlockedDate
 
-OPD_SESSIONS = [
-    (time(10, 0), time(14, 0)),    # Morning: 10:00 AM – 2:00 PM
-    (time(14, 30), time(18, 30)),  # Evening: 2:30 PM – 6:30 PM
+# Monday to Saturday: 8:00 PM – 9:00 PM
+WEEKDAY_SESSIONS = [
+    (time(20, 0), time(21, 0)),
 ]
+
+# Sunday: Morning 12:00 PM – 2:00 PM, Evening 4:00 PM – 6:00 PM
+SUNDAY_SESSIONS = [
+    (time(12, 0), time(14, 0)),
+    (time(16, 0), time(18, 0)),
+]
+
+
+def get_sessions(appt_date):
+    """Return the OPD sessions for the given date (Sunday has its own timings)."""
+    return SUNDAY_SESSIONS if appt_date.weekday() == 6 else WEEKDAY_SESSIONS
 
 SLOT_DURATION_MAP = {
     'new': 25,
@@ -44,7 +55,7 @@ def get_available_slots(appt_date, patient_type):
     ]
 
     available = []
-    for session_start, session_end in OPD_SESSIONS:
+    for session_start, session_end in get_sessions(appt_date):
         cursor = _time_to_minutes(session_start)
         end = _time_to_minutes(session_end)
         while cursor + duration <= end:

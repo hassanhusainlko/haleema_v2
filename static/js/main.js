@@ -129,6 +129,12 @@ document.querySelectorAll('input[type="date"]').forEach(el => {
                     timeSelect.appendChild(opt);
                 });
 
+                // Re-select the previously chosen slot (e.g. form shown again with errors)
+                const previous = timeSelect.dataset.selected;
+                if (previous && data.slots.includes(previous)) {
+                    timeSelect.value = previous;
+                }
+
                 timeSelect.disabled = false;
             })
             .catch(() => {
@@ -143,6 +149,9 @@ document.querySelectorAll('input[type="date"]').forEach(el => {
     document.querySelectorAll('input[name="patient_type"]').forEach(r => {
         r.addEventListener('change', loadSlots);
     });
+
+    // Load straight away if date and patient type are already filled in
+    loadSlots();
 }());
 
 // ── Dashboard: notes AJAX ───────────────────────────────────

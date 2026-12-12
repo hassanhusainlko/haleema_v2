@@ -74,13 +74,4 @@
         </div>
     </div>
 </div>
-
-{% block extra_js %}
-<script>
-// Apply form-control class to rendered inputs
-document.querySelectorAll('#id_appointment_date, #id_appointment_time').forEach(el => {
-    el.classList.add('form-control');
-});
-</script>
-{% endblock %}
 {% endblock %}
