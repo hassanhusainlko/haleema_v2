@@ -65,12 +65,16 @@ services:
 
     ports:
       - "80:80"
+      - "443:443"
 
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-
+      - /etc/nginx/ssl:/etc/nginx/ssl:ro
       - static_volume:/app/staticfiles:ro
       - media_volume:/app/media:ro
+      # BiggSmash static and media
+      - /root/home/biggsmash/staticfiles:/app/biggsmash/staticfiles:ro
+      - /root/home/biggsmash/media:/app/biggsmash/media:ro
 
     depends_on:
       - web
